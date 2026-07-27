@@ -674,8 +674,29 @@ function analyzeViral(){
 function copyViralResult(){if(!currentViralResult)return;navigator.clipboard.writeText(currentViralResult).then(()=>showToast('拆解结果已复制'));}
 function exportViralResult(){if(!currentViralResult)return;downloadFile('爆款要素拆解.txt',currentViralResult);showToast('拆解结果已导出');}
 
-// ===== PWA 注册 =====
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>console.log('SW已注册',r.scope)).catch(e=>console.log('SW注册失败',e));}
+// ===== PWA 注册（暂时禁用，避免缓存 404）=====
+// if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>console.log('SW已注册',r.scope)).catch(e=>console.log('SW注册失败',e));}
+
+// ===== 强制清理旧 Service Worker（修复 404 缓存问题）=====
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(registrations){
+    for(var registration of registrations){
+      registration.unregister();
+      console.log('已注销旧 Service Worker');
+    }
+  }).then(function(){
+    // 清理所有缓存
+    if('caches' in window){
+      caches.keys().then(function(names){
+        for(var name of names){
+          caches.delete(name);
+        }
+      });
+    }
+    // 延迟1秒后重新加载页面
+    setTimeout(function(){window.location.reload();}, 1000);
+  });
+}
 
 // ===== 键盘快捷 =====
 document.getElementById('movie-search').addEventListener('keydown',e=>{if(e.key==='Enter')searchMovies();});
