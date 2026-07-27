@@ -1,4 +1,4 @@
-const CACHE_NAME = 'video-workbench-v1';
+const CACHE_NAME = 'video-workbench-v2';
 const urlsToCache = [
   '/index.html',
   '/manifest.json',
@@ -9,7 +9,18 @@ const urlsToCache = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+      .then(cache => {
+        return Promise.all(
+          urlsToCache.map(url =>
+            fetch(url).then(response => {
+              if (!response || response.status !== 200 || response.type !== 'basic') {
+                return Promise.resolve();
+              }
+              return cache.put(url, response);
+            }).catch(() => Promise.resolve())
+          )
+        );
+      })
   );
   self.skipWaiting();
 });
@@ -25,7 +36,17 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (!response || response.status !== 200 || response.type !== 'basic') {
+          return caches.match(event.request).then(cached => cached || response);
+        }
+        const responseToCache = response.clone();
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request, responseToCache);
+        });
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
