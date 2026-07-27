@@ -1,0 +1,24 @@
+{
+  "name": "视频工具工作台",
+  "short_name": "视频工作台",
+  "description": "一体化视频工具工作台：影视资源下载、剧本改写、情绪标注、钩子生成、口播时间轴、修图指令、爆款拆解",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFCF2",
+  "theme_color": "#4A5D23",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

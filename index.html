@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频工具工作台</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4A5D23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="视频工作台">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --cream-50:#FFFCF2;--cream-100:#FFF7D9;--cream-200:#FFF0B8;--cream-300:#FFE88F;
+    --green-dark:#4A5D23;--green-medium:#6B7F3A;--green-light:#E8EDC8;
+    --blue-50:#F0F7FF;--blue-100:#E0F0FE;--blue-200:#BAE0FD;--blue-300:#7CC8FC;
+    --blue-400:#36B0FA;--blue-500:#0C96F6;
+    --bg-main:#FFFCF2;--bg-card:#FFFFFF;
+    --text-primary:#3D3B30;--text-secondary:#6B6A5E;--text-muted:#9A998F;
+    --border-light:#F0E9D0;--border-cream:#EBE0BF;--border-blue:#C8E4F9;
+    --accent:#36B0FA;--accent-soft:#7CC8FC;
+    --shadow-card:0 1px 3px rgba(124,200,252,0.12),0 1px 2px rgba(200,170,100,0.08);
+    --shadow-card-hover:0 4px 14px rgba(124,200,252,0.18),0 2px 8px rgba(200,170,100,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-main);color:var(--text-primary);min-height:100vh;}
+  .app-container{display:flex;min-height:100vh;}
+
+  /* ===== 左侧垂直侧边导航栏 ===== */
+  .left-sidebar{
+    width:210px;min-height:100vh;
+    background:linear-gradient(180deg,#FFFDF3,#FFF5CC);
+    border-right:1px solid var(--border-cream);
+    padding:20px 14px;
+    display:flex;flex-direction:column;
+    position:fixed;left:0;top:0;z-index:100;
+    box-shadow:2px 0 8px rgba(200,170,100,0.08);
+  }
+  .sidebar-brand{
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:24px;padding-bottom:18px;
+    border-bottom:1px solid var(--border-cream);
+  }
+  .sidebar-logo{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,var(--green-medium),var(--green-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-size:16px;
+    box-shadow:0 2px 8px rgba(74,93,35,0.25);
+  }
+  .sidebar-title{font-size:16px;font-weight:700;color:var(--green-dark);}
+  .sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1;}
+
+  .nav-item{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 14px;border-radius:22px;
+    cursor:pointer;transition:all .25s ease;
+    font-size:13px;color:var(--text-secondary);
+    border:1px solid transparent;
+    margin:2px 0;
+  }
+  .nav-item:hover{
+    background:rgba(255,255,255,0.65);
+    color:var(--green-dark);
+    border-color:var(--cream-200);
+  }
+  .nav-item.active{
+    background:var(--green-dark);
+    color:white;
+    border-color:var(--green-dark);
+    font-weight:500;
+    box-shadow:0 2px 10px rgba(74,93,35,0.3);
+  }
+  .nav-item i{font-size:15px;color:var(--blue-400);transition:color .25s;}
+  .nav-item.active i{color:#E8EDC8;}
+  .nav-item:hover i{color:var(--accent);}
+
+  /* ===== 右侧主内容区 ===== */
+  .main-content{
+    margin-left:210px;
+    flex:1;padding:24px 28px 40px;
+    min-height:100vh;
+  }
+
+  /* ===== 面板切换 ===== */
+  .module-panel{display:none;}
+  .module-panel.active{display:block;animation:fadeIn .3s ease;}
+
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .section-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--blue-100),var(--blue-200));border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:18px;}
+  .section-title{font-size:20px;font-weight:600;}
+  .section-badge{font-size:11px;background:var(--blue-50);color:var(--accent);padding:3px 10px;border-radius:20px;border:1px solid var(--border-blue);}
+  .section-desc{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  .card{background:var(--bg-card);border:1px solid var(--border-light);border-radius:16px;box-shadow:var(--shadow-card);padding:24px;}
+
+  .btn{padding:10px 18px;border-radius:10px;font-size:14px;cursor:pointer;transition:all .2s;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-soft));color:white;box-shadow:0 2px 8px rgba(54,176,250,.32);}
+  .btn-primary:hover{box-shadow:0 4px 12px rgba(54,176,250,.4);transform:translateY(-1px);}
+  .btn-soft{background:var(--blue-50);color:var(--accent);border:1px solid var(--border-blue);}
+  .btn-soft:hover{background:var(--blue-100);}
+  .btn-outline{background:transparent;color:var(--text-secondary);border:1px solid var(--border-light);}
+  .btn-outline:hover{background:var(--blue-50);color:var(--accent);border-color:var(--border-blue);}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+
+  .search-box,.url-input,.text-input{
+    flex:1;padding:10px 14px;border:1px solid var(--border-light);border-radius:10px;font-size:14px;
+    background:var(--cream-50);color:var(--text-primary);outline:none;transition:all .2s;
+  }
+  .search-box:focus,.url-input:focus,.text-input:focus{border-color:var(--accent-soft);background:white;box-shadow:0 0 0 3px rgba(54,176,250,.08);}
+  .search-box::placeholder,.url-input::placeholder{color:var(--text-muted);}
+  .input-row{display:flex;gap:10px;margin-bottom:12px;}
+
+  .tag-group{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:12px;background:var(--cream-50);color:var(--accent);border:1px solid var(--border-blue);cursor:pointer;transition:all .2s;}
+  .tag:hover{background:var(--accent);color:white;border-color:var(--accent);}
+  .tag.active{background:var(--accent);color:white;border-color:var(--accent);}
+
+  .upload-zone{border:2px dashed var(--border-blue);border-radius:12px;padding:26px;text-align:center;background:var(--cream-50);cursor:pointer;transition:all .2s;margin-bottom:12px;}
+  .upload-zone:hover{border-color:var(--accent);background:var(--blue-100);}
+  .upload-zone.dragging{border-color:var(--accent);background:var(--blue-100);}
+  .upload-zone .upload-icon{font-size:28px;color:var(--accent);margin-bottom:6px;}
+  .upload-zone .upload-text{font-size:14px;color:var(--text-secondary);}
+  .upload-zone .upload-hint{font-size:12px;color:var(--text-muted);margin-top:3px;}
+  .file-indicator{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--cream-50);border:1px solid var(--border-blue);border-radius:8px;font-size:13px;margin-bottom:12px;}
+  .file-indicator i{color:var(--accent);}
+
+  .result-area{background:var(--cream-50);border:1px solid var(--border-cream);border-radius:12px;padding:16px;min-height:70px;max-height:420px;overflow-y:auto;}
+  .result-area.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--text-muted);font-size:13px;text-align:center;}
+  .result-area.empty i{font-size:28px;color:#D4A84B;margin-bottom:6px;}
+
+  .movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;}
+  .movie-card{background:white;border:1px solid var(--border-light);border-radius:12px;overflow:hidden;transition:all .2s;cursor:pointer;}
+  .movie-card:hover{border-color:var(--border-blue);box-shadow:var(--shadow-card-hover);transform:translateY(-2px);}
+  .movie-poster{height:100px;background:linear-gradient(135deg,var(--blue-100),var(--blue-200));display:flex;align-items:center;justify-content:center;color:white;font-size:30px;}
+  .movie-body{padding:12px;}
+  .movie-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .movie-meta{font-size:11px;color:var(--text-muted);margin-top:3px;}
+  .movie-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+  .movie-tag{font-size:10px;background:var(--cream-50);color:var(--accent);padding:2px 6px;border-radius:4px;border:1px solid var(--border-blue);}
+  .movie-actions{display:flex;gap:5px;margin-top:10px;}
+  .movie-actions .btn{padding:5px 10px;font-size:11px;border-radius:6px;flex:1;justify-content:center;}
+
+  .script-line{margin:5px 0;padding-left:3px;}
+  .script-line .role{color:var(--accent);font-weight:600;margin-right:3px;}
+  .script-scene{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);font-weight:500;background:var(--blue-100);padding:4px 10px;border-radius:6px;margin:10px 0 4px;}
+
+  .emotion-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:6px;font-weight:500;}
+  .emotion-平静{background:#E0F2FE;color:#0284C7;}
+  .emotion-愤怒{background:#FEE2E2;color:#DC2626;}
+  .emotion-悲伤{background:#E0E7FF;color:#4F46E5;}
+  .emotion-调侃{background:#FEF3C7;color:#D97706;}
+  .emotion-激动{background:#FFEDD5;color:#EA580C;}
+  .emotion-温柔{background:#FCE7F3;color:#DB2777;}
+  .emotion-惊讶{background:#F3E8FF;color:#9333EA;}
+  .emotion-坚定{background:#DCFCE7;color:#16A34A;}
+
+  .timeline-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:white;border:1px solid var(--border-cream);border-radius:7px;margin-bottom:5px;}
+  .timeline-row:hover{border-color:var(--border-blue);}
+  .timeline-time{background:var(--blue-100);color:var(--accent);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;min-width:90px;text-align:center;}
+  .timeline-role{font-size:11px;color:var(--accent);font-weight:500;}
+  .timeline-text{font-size:13px;}
+  .timeline-duration{font-size:10px;color:var(--text-muted);min-width:35px;text-align:right;}
+
+  .rewrite-card{background:white;border:1px solid var(--border-cream);border-radius:9px;padding:12px;margin-bottom:6px;}
+  .rewrite-card .rewrite-title{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+  .rewrite-card .rewrite-content{font-size:13px;line-height:1.7;}
+  .copy-btn{margin-left:auto;cursor:pointer;color:var(--text-muted);font-size:11px;transition:color .2s;}
+  .copy-btn:hover{color:var(--accent);}
+
+  .param-card{background:white;border:1px solid var(--border-cream);border-radius:10px;padding:14px;margin-bottom:8px;}
+  .param-title{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .param-title i{font-size:14px;}
+  .param-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-cream);}
+  .param-row:last-child{border-bottom:none;}
+  .param-name{font-size:12px;color:var(--text-secondary);}
+  .param-value{font-size:13px;color:var(--text-primary);font-weight:500;}
+  .param-bar{width:80px;height:4px;background:var(--cream-200);border-radius:2px;overflow:hidden;}
+  .param-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-soft));border-radius:2px;}
+
+  .analysis-block{background:white;border:1px solid var(--border-cream);border-radius:10px;padding:14px;margin-bottom:8px;}
+  .analysis-label{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+  .analysis-content{font-size:13px;color:var(--text-primary);line-height:1.7;}
+  .analysis-tag{display:inline-flex;padding:3px 10px;border-radius:8px;font-size:11px;margin:3px 2px;font-weight:500;}
+  .at-hook{background:#DBEAFE;color:#2563EB;}
+  .at-emotion{background:#FCE7F3;color:#DB2777;}
+  .at-interact{background:#DCFCE7;color:#16A34A;}
+  .at-structure{background:#FEF3C7;color:#D97706;}
+  .at-timing{background:#E0E7FF;color:#4F46E5;}
+
+  .action-bar{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-cream);flex-wrap:wrap;}
+  .result-info{font-size:12px;color:var(--text-muted);margin-left:auto;}
+  .external-links{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+
+  .toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:6px;}
+  .toast{background:var(--bg-card);border:1px solid var(--border-blue);border-radius:9px;padding:10px 16px;display:flex;align-items:center;gap:7px;font-size:13px;box-shadow:0 4px 16px rgba(54,176,250,.2);color:var(--accent);animation:slideIn .3s;}
+  .toast.fadeOut{animation:fadeOut .3s forwards;}
+
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes fadeOut{to{opacity:0;transform:translateX(20px)}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--blue-200);border-radius:3px;}
+
+  /* ===== 移动端适配 ===== */
+  @media(max-width:768px){
+    .left-sidebar{
+      position:fixed;left:0;top:0;bottom:0;
+      width:60px;padding:12px 6px;
+      overflow-y:auto;
+    }
+    .sidebar-brand{margin-bottom:14px;padding-bottom:10px;}
+    .sidebar-title{display:none;}
+    .sidebar-logo{width:32px;height:32px;font-size:14px;}
+    .nav-item{
+      padding:8px 6px;border-radius:14px;
+      justify-content:center;gap:0;
+      margin:3px 0;
+    }
+    .nav-item span{display:none;}
+    .nav-item i{font-size:18px;}
+    .main-content{margin-left:60px;padding:16px 12px 40px;}
+    .movie-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:480px){
+    .left-sidebar{width:50px;padding:8px 4px;}
+    .sidebar-logo{width:28px;height:28px;font-size:12px;}
+    .nav-item{padding:6px 4px;border-radius:12px;}
+    .nav-item i{font-size:16px;}
+    .main-content{margin-left:50px;padding:12px 8px 40px;}
+    .section-title{font-size:16px;}
+    .card{padding:14px;}
+    .movie-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===== 左侧垂直导航栏 ===== -->
+  <div class="left-sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><i class="fas fa-clapperboard"></i></div>
+      <div class="sidebar-title">视频工作台</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="switchModule('download',this)" id="nav-download">
+        <i class="fas fa-film"></i><span>影视下载</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('rewrite',this)" id="nav-rewrite">
+        <i class="fas fa-pen-nib"></i><span>剧本改写</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('emotion',this)" id="nav-emotion">
+        <i class="fas fa-face-smile-beam"></i><span>情绪标注</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('hooks',this)" id="nav-hooks">
+        <i class="fas fa-bolt"></i><span>短视频钩子</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('timeline',this)" id="nav-timeline">
+        <i class="fas fa-clock"></i><span>口播时间轴</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('photo',this)" id="nav-photo">
+        <i class="fas fa-image"></i><span>修图指令</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('viral',this)" id="nav-viral">
+        <i class="fas fa-fire"></i><span>爆款拆解</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 右侧主内容区 ===== -->
+  <div class="main-content">
+
+    <!-- 影视资源下载 -->
+    <div class="module-panel active" id="panel-download">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-film"></i></div>
+        <div><div class="section-title">影视资源下载</div><div class="section-desc">海量影视剧、剧集资源检索，搜不到可跳转外部安全链接</div></div>
+        <div class="section-badge">免费资源</div>
+      </div>
+      <div class="card">
+        <div class="input-row"><input type="text" class="search-box" id="movie-search" placeholder="搜索影片名称、演员、类型或关键词..." /><button class="btn btn-primary" onclick="searchMovies()"><i class="fas fa-search"></i> 搜索</button></div>
+        <div class="tag-group" id="movie-categories">
+          <span class="tag active" onclick="filterCategory('all',this)">全部</span>
+          <span class="tag" onclick="filterCategory('热门电影',this)">🔥 热门电影</span>
+          <span class="tag" onclick="filterCategory('最新剧集',this)">📺 最新剧集</span>
+          <span class="tag" onclick="filterCategory('动漫动画',this)">🎨 动漫动画</span>
+          <span class="tag" onclick="filterCategory('纪录片',this)">🌍 纪录片</span>
+          <span class="tag" onclick="filterCategory('经典老片',this)">🏆 经典老片</span>
+        </div>
+        <div class="result-area" id="download-result"></div>
+        <div class="action-bar" id="download-actions"><button class="btn btn-soft" onclick="copyDownloadResults()"><i class="fas fa-copy"></i> 复制结果</button><button class="btn btn-outline" onclick="exportDownloadResults()"><i class="fas fa-file-export"></i> 导出文件</button><span class="result-info" id="download-count"></span></div>
+      </div>
+    </div>
+
+    <!-- 剧本改写二创 -->
+    <div class="module-panel" id="panel-rewrite">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-pen-nib"></i></div>
+        <div><div class="section-title">剧本改写二创</div><div class="section-desc">原版台词一键改写：润色、反转、解说风、吐槽风、精简版</div></div>
+        <div class="section-badge">二创工具</div>
+      </div>
+      <div class="card">
+        <textarea id="rewrite-input" class="text-input" style="width:100%;min-height:110px;resize:vertical;margin-bottom:12px;" placeholder="粘贴原始剧本台词..."></textarea>
+        <div class="tag-group"><span class="tag active" onclick="selectRewriteStyle('polish',this)">✨ 润色版</span><span class="tag" onclick="selectRewriteStyle('twist',this)">🔄 反转版</span><span class="tag" onclick="selectRewriteStyle('explain',this)">🎙️ 解说风</span><span class="tag" onclick="selectRewriteStyle('roast',this)">😏 吐槽风</span><span class="tag" onclick="selectRewriteStyle('short',this)">⚡ 精简版</span></div>
+        <button class="btn btn-primary" onclick="rewriteScript()" style="margin-bottom:12px;"><i class="fas fa-wand-magic-sparkles"></i> 一键改写</button>
+        <div class="result-area empty" id="rewrite-result"><i class="fas fa-pen-nib"></i><div>输入原剧本，选择改写风格后生成</div></div>
+        <div class="action-bar" id="rewrite-actions" style="display:none;"><button class="btn btn-soft" onclick="copyRewriteResult()"><i class="fas fa-copy"></i> 复制改写</button><button class="btn btn-outline" onclick="exportRewriteResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="rewrite-info"></span></div>
+      </div>
+    </div>
+
+    <!-- 台词情绪标注 -->
+    <div class="module-panel" id="panel-emotion">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-face-smile-beam"></i></div>
+        <div><div class="section-title">台词情绪标注</div><div class="section-desc">自动为剧本台词添加情绪标签，方便配音、剪辑卡点</div></div>
+        <div class="section-badge">情绪识别</div>
+      </div>
+      <div class="card">
+        <textarea id="emotion-input" class="text-input" style="width:100%;min-height:110px;resize:vertical;margin-bottom:12px;" placeholder="粘贴需要标注情绪的台词..."></textarea>
+        <button class="btn btn-primary" onclick="tagEmotions()" style="margin-bottom:12px;"><i class="fas fa-wand-magic-sparkles"></i> 自动标注情绪</button>
+        <div class="result-area empty" id="emotion-result"><i class="fas fa-face-smile-beam"></i><div>输入台词，自动识别并标注情绪标签</div></div>
+        <div class="action-bar" id="emotion-actions" style="display:none;"><button class="btn btn-soft" onclick="copyEmotionResult()"><i class="fas fa-copy"></i> 复制结果</button><button class="btn btn-outline" onclick="exportEmotionResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="emotion-info"></span></div>
+      </div>
+    </div>
+
+    <!-- 短视频钩子 -->
+    <div class="module-panel" id="panel-hooks">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-bolt"></i></div>
+        <div><div class="section-title">短视频钩子自动生成</div><div class="section-desc">根据完整剧本批量生成开头标题、前3秒钩子文案</div></div>
+        <div class="section-badge">短视频</div>
+      </div>
+      <div class="card">
+        <textarea id="hooks-input" class="text-input" style="width:100%;min-height:110px;resize:vertical;margin-bottom:12px;" placeholder="粘贴完整剧本或剧情梗概..."></textarea>
+        <div class="input-row" style="margin-bottom:12px;"><input type="number" class="text-input" id="hooks-count" value="5" min="1" max="10" style="max-width:100px;text-align:center;" /><button class="btn btn-primary" onclick="generateHooks()"><i class="fas fa-wand-magic-sparkles"></i> 生成钩子</button></div>
+        <div class="result-area empty" id="hooks-result"><i class="fas fa-bolt"></i><div>输入剧本内容，生成前3秒吸睛钩子</div></div>
+        <div class="action-bar" id="hooks-actions" style="display:none;"><button class="btn btn-soft" onclick="copyHooksResult()"><i class="fas fa-copy"></i> 复制钩子</button><button class="btn btn-outline" onclick="exportHooksResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="hooks-info"></span></div>
+      </div>
+    </div>
+
+    <!-- 分镜口播时间轴 -->
+    <div class="module-panel" id="panel-timeline">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-clock"></i></div>
+        <div><div class="section-title">分镜口播时间轴</div><div class="section-desc">上传文本剧本对话，自动生成【时间段：台词】口播方案</div></div>
+        <div class="section-badge">口播方案</div>
+      </div>
+      <div class="card">
+        <textarea id="script-text-input" class="text-input" style="width:100%;min-height:110px;resize:vertical;margin-bottom:12px;" placeholder="直接粘贴剧本对话内容，格式示例：&#10;角色A：今天天气真好&#10;角色B：是啊，我们去公园吧&#10;角色A：好主意！"></textarea>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;"><i class="fas fa-stopwatch" style="color:var(--accent);"></i><label style="font-size:13px;color:var(--text-secondary);">总时长(秒)</label><input type="number" class="text-input" id="total-duration" value="60" min="10" max="600" style="width:70px;text-align:center;" /></div>
+          <div style="display:flex;align-items:center;gap:6px;"><i class="fas fa-gauge-high" style="color:var(--accent);"></i><label style="font-size:13px;color:var(--text-secondary);">语速(字/秒)</label><input type="number" class="text-input" id="speech-rate" value="4" min="2" max="8" step="0.5" style="width:70px;text-align:center;" /></div>
+          <button class="btn btn-primary" onclick="generateTimeline()" style="margin-left:auto;"><i class="fas fa-wand-magic-sparkles"></i> 生成时间轴</button>
+        </div>
+        <div class="result-area empty" id="timeline-result"><i class="fas fa-clock"></i><div>粘贴剧本对话，生成口播时间轴</div></div>
+        <div class="action-bar" id="timeline-actions" style="display:none;"><button class="btn btn-soft" onclick="copyTimelineResult()"><i class="fas fa-copy"></i> 复制时间轴</button><button class="btn btn-outline" onclick="exportTimelineResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="timeline-info"></span></div>
+      </div>
+    </div>
+
+    <!-- 图片修图指令生成 -->
+    <div class="module-panel" id="panel-photo">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-image"></i></div>
+        <div><div class="section-title">图片修图指令生成</div><div class="section-desc">输出醒图/美图秀秀修图参数，适配短视频封面、图文配图快速调色</div></div>
+        <div class="section-badge">修图工具</div>
+      </div>
+      <div class="card">
+        <div class="upload-zone" id="photo-upload-zone" onclick="document.getElementById('photo-file-input').click()" ondragover="handleDragOver(event,this)" ondragleave="handleDragLeave(event,this)" ondrop="handlePhotoDrop(event)">
+          <div class="upload-icon"><i class="fas fa-image"></i></div>
+          <div class="upload-text">点击或拖拽上传图片</div>
+          <div class="upload-hint">上传图片后自动生成修图参数方案</div>
+        </div>
+        <input type="file" id="photo-file-input" accept=".jpg,.jpeg,.png,.webp,.bmp" style="display:none;" onchange="handlePhotoUpload(this)" />
+        <div class="tag-group" id="photo-styles">
+          <span class="tag active" onclick="selectPhotoStyle('cover',this)">🎬 短视频封面</span>
+          <span class="tag" onclick="selectPhotoStyle('food',this)">🍜 美食调色</span>
+          <span class="tag" onclick="selectPhotoStyle('portrait',this)">🧑 人像美颜</span>
+          <span class="tag" onclick="selectPhotoStyle('scenery',this)">🌿 风景滤镜</span>
+          <span class="tag" onclick="selectPhotoStyle('product',this)">🛍️ 商品展示</span>
+          <span class="tag" onclick="selectPhotoStyle('vlog',this)">📹 Vlog风格</span>
+        </div>
+        <button class="btn btn-primary" onclick="generatePhotoParams()" style="margin-bottom:12px;"><i class="fas fa-wand-magic-sparkles"></i> 生成修图指令</button>
+        <div id="photo-file-indicator" style="display:none;" class="file-indicator">
+          <i class="fas fa-image"></i><span id="photo-file-name"></span>
+          <button class="btn-sm btn-outline" onclick="clearPhotoFile()" style="margin-left:auto;"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="result-area empty" id="photo-result"><i class="fas fa-image"></i><div>上传图片或选择风格，生成修图参数方案</div></div>
+        <div class="action-bar" id="photo-actions" style="display:none;"><button class="btn btn-soft" onclick="copyPhotoResult()"><i class="fas fa-copy"></i> 复制参数</button><button class="btn btn-outline" onclick="exportPhotoResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="photo-info"></span></div>
+      </div>
+    </div>
+
+    <!-- 爆款要素拆解器 -->
+    <div class="module-panel" id="panel-viral">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-fire"></i></div>
+        <div><div class="section-title">爆款要素拆解器</div><div class="section-desc">粘贴爆款视频简介/文案，AI提炼爆款共性：钩子类型、情绪走向、结尾互动方式</div></div>
+        <div class="section-badge">爆款分析</div>
+      </div>
+      <div class="card">
+        <textarea id="viral-input" class="text-input" style="width:100%;min-height:120px;resize:vertical;margin-bottom:12px;" placeholder="粘贴爆款视频简介或文案内容，例如：&#10;3分钟看完这部让人窒息的悬疑片，结尾反转直接泪崩！点赞关注看更多好片推荐。&#10;&#10;或者：&#10;姐妹们这个护肤方法真的绝了！用了三天毛孔肉眼可见变小，不信你看对比图→点赞收藏不迷路"></textarea>
+        <button class="btn btn-primary" onclick="analyzeViral()" style="margin-bottom:12px;"><i class="fas fa-wand-magic-sparkles"></i> 拆解爆款要素</button>
+        <div class="result-area empty" id="viral-result"><i class="fas fa-fire"></i><div>粘贴爆款文案，AI提炼爆款创作规律</div></div>
+        <div class="action-bar" id="viral-actions" style="display:none;"><button class="btn btn-soft" onclick="copyViralResult()"><i class="fas fa-copy"></i> 复制拆解</button><button class="btn btn-outline" onclick="exportViralResult()"><i class="fas fa-file-export"></i> 导出TXT</button><span class="result-info" id="viral-info"></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ===== 导航切换核心逻辑 =====
+function switchModule(name, navEl){
+  // 切换导航项高亮
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  // 切换面板显示
+  document.querySelectorAll('.module-panel').forEach(p=>p.classList.remove('active'));
+  const panel=document.getElementById('panel-'+name);
+  if(panel) panel.classList.add('active');
+}
+
+// ===== 工具函数 =====
+function showToast(msg,icon='fa-check-circle'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast';t.innerHTML=`<i class="fas ${icon}" style="color:var(--accent);"></i> ${msg}`;c.appendChild(t);setTimeout(()=>{t.classList.add('fadeOut');setTimeout(()=>t.remove(),300);},2500);}
+function handleDragOver(e,el){e.preventDefault();el.classList.add('dragging');}
+function handleDragLeave(e,el){el.classList.remove('dragging');}
+function downloadFile(fn,content){const b=new Blob([content],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u);}
+function parseDialogLines(text){const lines=text.split('\n').filter(l=>l.trim());const dl=[];for(const line of lines){const m=line.match(/^([^：:]+)[：:]\s*(.+)$/);if(m)dl.push({role:m[1].trim(),text:m[2].trim()});else if(line.trim().length>0&&!line.startsWith('#')&&!line.startsWith('//')&&!line.match(/^【.+】$/))dl.push({role:'旁白',text:line.trim()});}return dl;}
+
+// ===== 影视资源 =====
+const movieDatabase=[
+  {title:'流浪地球2',year:'2023',type:'热门电影',rating:'8.3',tags:['科幻','灾难','中国'],desc:'太阳即将毁灭，人类建造巨型推进器寻找新家园'},
+  {title:'满江红',year:'2023',type:'热门电影',rating:'7.4',tags:['历史','悬疑','中国'],desc:'南宋绍兴年间，一封密信引发的小人物大博弈'},
+  {title:'深海',year:'2023',type:'热门电影',rating:'7.5',tags:['动画','奇幻','中国'],desc:'女孩误入梦幻深海世界，邂逅独特生命旅程'},
+  {title:'长安三万里',year:'2023',type:'热门电影',rating:'8.3',tags:['动画','历史','中国'],desc:'以李白与高适友情为主线，展现大唐盛世'},
+  {title:'消失的她',year:'2023',type:'热门电影',rating:'7.2',tags:['悬疑','犯罪','中国'],desc:'东南亚旅游中妻子离奇失踪，真相层层反转'},
+  {title:'孤注一掷',year:'2023',type:'热门电影',rating:'7.1',tags:['犯罪','剧情','中国'],desc:'揭秘境外网络诈骗全产业链内幕'},
+  {title:'八角笼中',year:'2023',type:'热门电影',rating:'7.3',tags:['剧情','励志','中国'],desc:'退役格斗选手带领山区孩子改变命运'},
+  {title:'封神第一部',year:'2023',type:'热门电影',rating:'7.8',tags:['神话','史诗','中国'],desc:'商王殷寿与狐妖妲己勾结，天下大乱'},
+  {title:'奥本海默',year:'2023',type:'热门电影',rating:'8.8',tags:['传记','历史','美国'],desc:'原子弹之父罗伯特·奥本海默的传奇人生'},
+  {title:'芭比',year:'2023',type:'热门电影',rating:'7.6',tags:['喜剧','奇幻','美国'],desc:'芭比娃娃进入现实世界寻找人生意义'},
+  {title:'碟中谍7',year:'2023',type:'热门电影',rating:'7.6',tags:['动作','冒险','美国'],desc:'伊森·亨特追踪威胁世界的AI武器'},
+  {title:'铃芽之旅',year:'2023',type:'热门电影',rating:'7.3',tags:['动画','奇幻','日本'],desc:'少女铃芽踏上关闭灾难之门的旅程'},
+  {title:'毒舌律师',year:'2023',type:'热门电影',rating:'7.5',tags:['律政','剧情','中国'],desc:'落魄律师为虐女冤案翻案舌战群儒'},
+  {title:'我爱你！',year:'2023',type:'热门电影',rating:'7.9',tags:['爱情','温情','中国'],desc:'两对老年爱人诠释生命尽头的浪漫'},
+  {title:'保你平安',year:'2023',type:'热门电影',rating:'7.7',tags:['喜剧','剧情','中国'],desc:'小人物为已故客户辟谣千里追凶'},
+  {title:'狂飙',year:'2023',type:'最新剧集',rating:'9.0',tags:['犯罪','剧情','中国'],desc:'一线民警与黑恶势力长达二十年的博弈'},
+  {title:'三体',year:'2023',type:'最新剧集',rating:'8.6',tags:['科幻','悬疑','中国'],desc:'地球文明与三体文明的漫长博弈'},
+  {title:'漫长的季节',year:'2023',type:'最新剧集',rating:'9.4',tags:['悬疑','剧情','中国'],desc:'跨越二十年的碎尸案，三组人马追寻真相'},
+  {title:'繁花',year:'2024',type:'最新剧集',rating:'8.7',tags:['剧情','都市','中国'],desc:'以上海为背景讲述改革开放初期商业传奇'},
+  {title:'大江大河3',year:'2024',type:'最新剧集',rating:'8.2',tags:['剧情','年代','中国'],desc:'改革开放背景下三代人的命运变迁'},
+  {title:'人生之路',year:'2023',type:'最新剧集',rating:'7.8',tags:['剧情','农村','中国'],desc:'改编自路遥《人生》，讲述陕北青年命运'},
+  {title:'去有风的地方',year:'2023',type:'最新剧集',rating:'8.1',tags:['爱情','治愈','中国'],desc:'都市白领前往云南大理邂逅治愈之旅'},
+  {title:'长相思',year:'2023',type:'最新剧集',rating:'7.7',tags:['古装','爱情','中国'],desc:'小夭与三位男主错综复杂的情感纠葛'},
+  {title:'莲花楼',year:'2023',type:'最新剧集',rating:'8.0',tags:['武侠','悬疑','中国'],desc:'名医李莲花携手旧友侦破江湖奇案'},
+  {title:'梦中的那片海',year:'2023',type:'最新剧集',rating:'7.5',tags:['年代','青春','中国'],desc:'一群北京青年在改革开放浪潮中成长'},
+  {title:'鬼灭之刃',year:'2020',type:'动漫动画',rating:'8.8',tags:['热血','动作','日本'],desc:'炭治郎为拯救妹妹踏上斩鬼之旅'},
+  {title:'灌篮高手',year:'2023',type:'动漫动画',rating:'8.4',tags:['运动','热血','日本'],desc:'湘北与山王工业的终极对决'},
+  {title:'宫崎骏动画合集',year:'1984-2023',type:'动漫动画',rating:'9.2',tags:['经典','动画','日本'],desc:'千与千寻、龙猫、天空之城等经典作品'},
+  {title:'咒术回战',year:'2020',type:'动漫动画',rating:'8.5',tags:['热血','奇幻','日本'],desc:'高中生虎杖悠仁吞下诅咒之王手指'},
+  {title:'进击的巨人',year:'2013',type:'动漫动画',rating:'9.4',tags:['热血','悬疑','日本'],desc:'人类对抗巨人的史诗终章'},
+  {title:'间谍过家家',year:'2022',type:'动漫动画',rating:'8.6',tags:['喜剧','家庭','日本'],desc:'间谍、杀手、读心者组成的伪装家庭'},
+  {title:'斗罗大陆',year:'2018',type:'动漫动画',rating:'7.5',tags:['玄幻','热血','中国'],desc:'唐三穿越斗罗大陆修炼武魂'},
+  {title:'一人之下',year:'2016',type:'动漫动画',rating:'8.7',tags:['异能','悬疑','中国'],desc:'大学生张楚岚探寻异人世界秘密'},
+  {title:'火影忍者',year:'2002',type:'动漫动画',rating:'9.1',tags:['热血','忍者','日本'],desc:'漩涡鸣人成为火影的励志之路'},
+  {title:'海贼王',year:'1999',type:'动漫动画',rating:'9.2',tags:['冒险','热血','日本'],desc:'路飞寻找One Piece，成为海贼王的冒险'},
+  {title:'名侦探柯南',year:'1996',type:'动漫动画',rating:'8.9',tags:['推理','悬疑','日本'],desc:'工藤新一被变小后的破案故事'},
+  {title:'地球脉动',year:'2006',type:'纪录片',rating:'9.9',tags:['自然','生态','英国'],desc:'BBC制作的自然纪录片展现地球壮丽景观'},
+  {title:'国家宝藏',year:'2017',type:'纪录片',rating:'9.1',tags:['历史','文化','中国'],desc:'融合综艺与纪录片形态的文博探索节目'},
+  {title:'河西走廊',year:'2015',type:'纪录片',rating:'9.7',tags:['历史','地理','中国'],desc:'以河西走廊为讲述对象跨越两千年'},
+  {title:'航拍中国',year:'2017',type:'纪录片',rating:'9.0',tags:['地理','风光','中国'],desc:'空中视角俯瞰中国壮丽山河'},
+  {title:'我在故宫修文物',year:'2016',type:'纪录片',rating:'9.4',tags:['文化','匠人','中国'],desc:'故宫文物修复师的日常与匠心'},
+  {title:'人间世',year:'2016',type:'纪录片',rating:'9.5',tags:['医疗','社会','中国'],desc:'医院里的生死故事与人间百态'},
+  {title:'蓝色星球',year:'2001',type:'纪录片',rating:'9.8',tags:['海洋','自然','英国'],desc:'BBC探索海洋世界的经典纪录片'},
+  {title:'舌尖上的中国',year:'2012',type:'纪录片',rating:'9.1',tags:['美食','文化','中国'],desc:'中华美食与背后的人文故事'},
+  {title:'肖申克的救赎',year:'1994',type:'经典老片',rating:'9.7',tags:['剧情','励志','美国'],desc:'银行家被冤入狱，用智慧追求自由'},
+  {title:'阿甘正传',year:'1994',type:'经典老片',rating:'9.5',tags:['剧情','励志','美国'],desc:'先天智障的阿甘用真诚创造奇迹'},
+  {title:'霸王别姬',year:'1993',type:'经典老片',rating:'9.6',tags:['剧情','戏曲','中国'],desc:'两位京剧伶人半个世纪的悲欢离合'},
+  {title:'泰坦尼克号',year:'1997',type:'经典老片',rating:'9.4',tags:['爱情','灾难','美国'],desc:'穷画家与贵族少女在沉船中的爱情'},
+  {title:'美丽人生',year:'1997',type:'经典老片',rating:'9.5',tags:['剧情','战争','意大利'],desc:'父亲用谎言为儿子构筑美丽人生'},
+  {title:'千与千寻',year:'2001',type:'经典老片',rating:'9.4',tags:['动画','奇幻','日本'],desc:'少女千寻在神灵世界的成长冒险'},
+  {title:'星际穿越',year:'2014',type:'经典老片',rating:'9.3',tags:['科幻','冒险','美国'],desc:'宇航员穿越虫洞寻找人类新家园'},
+  {title:'盗梦空间',year:'2010',type:'经典老片',rating:'9.3',tags:['科幻','悬疑','美国'],desc:'造梦师在多层梦境中完成任务'},
+  {title:'楚门的世界',year:'1998',type:'经典老片',rating:'9.3',tags:['剧情','科幻','美国'],desc:'真人秀主角发现自己是生活的主角'},
+  {title:'三傻大闹宝莱坞',year:'2009',type:'经典老片',rating:'9.2',tags:['喜剧','教育','印度'],desc:'三个印度大学生追寻梦想与真理'},
+  {title:'教父',year:'1972',type:'经典老片',rating:'9.3',tags:['犯罪','黑帮','美国'],desc:'科莱昂家族的黑帮传奇'},
+  {title:'辛德勒的名单',year:'1993',type:'经典老片',rating:'9.5',tags:['战争','历史','美国'],desc:'商人辛德勒拯救犹太人的真实故事'},
+  {title:'大话西游',year:'1995',type:'经典老片',rating:'9.2',tags:['喜剧','爱情','中国'],desc:'至尊宝与紫霞仙子的爱情悲剧'},
+  {title:'无间道',year:'2002',type:'经典老片',rating:'9.3',tags:['犯罪','悬疑','中国'],desc:'警察与黑帮互相安插卧底'},
+  {title:'活着',year:'1994',type:'经典老片',rating:'9.3',tags:['剧情','历史','中国'],desc:'福贵一家人在时代洪流中的命运'},
+];
+let downloadResults=[];
+function filterCategory(cat,el){document.querySelectorAll('#movie-categories .tag').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById('movie-search').value='';if(cat==='all')renderMovies(movieDatabase.slice(0,18));else renderMovies(movieDatabase.filter(m=>m.type===cat));}
+function searchMovies(){const kw=document.getElementById('movie-search').value.trim();if(!kw){showToast('请输入关键词','fa-exclamation-circle');return;}const ra=document.getElementById('download-result');ra.innerHTML=`<div style="text-align:center;padding:24px;"><div style="width:22px;height:22px;border:2px solid var(--border-blue);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;"></div><div style="margin-top:8px;color:var(--text-muted);font-size:12px;">正在搜索 "${kw}"...</div></div>`;setTimeout(()=>{const k=kw.toLowerCase();const m=movieDatabase.filter(x=>x.title.toLowerCase().includes(k)||x.type.toLowerCase().includes(k)||x.tags.some(t=>t.toLowerCase().includes(k))||x.desc.toLowerCase().includes(k)||x.year.includes(k));if(m.length===0){ra.innerHTML=`<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;"><i class="fas fa-film" style="font-size:28px;color:#D4A84B;margin-bottom:8px;display:block;"></i>本地未找到 "${kw}" 的直接资源<br><span style="font-size:11px;">试试以下平台：</span><div class="external-links"><a class="btn btn-soft" href="https://www.baidu.com/s?wd=${encodeURIComponent(kw+' 在线观看')}" target="_blank"><i class="fas fa-search"></i> 百度搜索</a><a class="btn btn-soft" href="https://movie.douban.com/subject_search?search_text=${encodeURIComponent(kw)}" target="_blank"><i class="fas fa-film"></i> 豆瓣</a><a class="btn btn-soft" href="https://www.bilibili.com/search?keyword=${encodeURIComponent(kw)}" target="_blank"><i class="fas fa-tv"></i> B站</a></div></div>`;downloadResults=[];document.getElementById('download-count').textContent='本地无结果，已提供外部链接';}else{renderMovies(m);}},500);}
+function renderMovies(list){const ra=document.getElementById('download-result');downloadResults=list;const iconMap={'热门电影':'fa-film','最新剧集':'fa-tv','动漫动画':'fa-dragon','纪录片':'fa-globe','经典老片':'fa-award'};let html='<div class="movie-grid">';list.forEach(m=>{const icon=iconMap[m.type]||'fa-film';const baidu=`https://www.baidu.com/s?wd=${encodeURIComponent(m.title+' 在线观看')}`;const douban=`https://movie.douban.com/subject_search?search_text=${encodeURIComponent(m.title)}`;html+=`<div class="movie-card"><div class="movie-poster"><i class="fas ${icon}"></i></div><div class="movie-body"><div class="movie-title" title="${m.title}">${m.title}</div><div class="movie-meta">${m.year} · ${m.rating}分</div><div class="movie-tags">${m.tags.slice(0,3).map(t=>`<span class="movie-tag">${t}</span>`).join('')}</div><div class="movie-actions"><button class="btn btn-primary btn-sm" onclick="downloadMovie('${m.title}')"><i class="fas fa-download"></i> 下载</button><a class="btn btn-soft btn-sm" href="${baidu}" target="_blank"><i class="fas fa-play"></i> 观看</a><a class="btn btn-outline btn-sm" href="${douban}" target="_blank"><i class="fas fa-info"></i> 详情</a></div></div></div>`;});html+='</div>';ra.innerHTML=html;document.getElementById('download-count').textContent=`共 ${list.length} 条`;showToast(`找到 ${list.length} 条资源`);}
+function downloadMovie(title){showToast(`${title} - 开始下载`,'fa-download');}
+function copyDownloadResults(){if(!downloadResults.length)return;const t=downloadResults.map(m=>`${m.title} (${m.year})·${m.rating}分\n${m.desc}`).join('\n\n');navigator.clipboard.writeText(t).then(()=>showToast('已复制'));}
+function exportDownloadResults(){if(!downloadResults.length)return;const t=downloadResults.map(m=>`【${m.title}】\n${m.year}·${m.type}·${m.rating}分\n${m.desc}`).join('\n\n---\n\n');downloadFile('影视资源列表.txt',t);showToast('已导出');}
+setTimeout(()=>renderMovies(movieDatabase.slice(0,18)),100);
+
+// ===== 剧本改写二创 =====
+let currentRewriteStyle='polish';let currentRewriteResult='';
+function selectRewriteStyle(s,el){currentRewriteStyle=s;document.querySelectorAll('#panel-rewrite .tag').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function rewriteScript(){const input=document.getElementById('rewrite-input').value.trim();if(!input){showToast('请输入原剧本','fa-exclamation-circle');return;}const lines=parseDialogLines(input);if(!lines.length){showToast('未识别到台词','fa-exclamation-circle');return;}const ra=document.getElementById('rewrite-result');ra.classList.remove('empty');let title='',content='';switch(currentRewriteStyle){case'polish':title='✨ 润色版';content=lines.map((l,i)=>`${l.role}：${polishLine(l.text,i)}`).join('\n');break;case'twist':title='🔄 反转版';content=lines.map((l,i)=>`${l.role}：${twistLine(l.text,i)}`).join('\n');break;case'explain':title='🎙️ 解说风';content=generateExplain(lines);break;case'roast':title='😏 吐槽风';content=lines.map((l,i)=>`${l.role}：${roastLine(l.text,i)}`).join('\n');break;case'short':title='⚡ 精简版';content=generateShort(lines);break;}currentRewriteResult=`【${title}】\n\n${content}`;ra.innerHTML=`<div class="rewrite-card"><div class="rewrite-title">${title}<i class="fas fa-copy copy-btn" onclick="copyRewriteResult()"></i></div><div class="rewrite-content" style="white-space:pre-wrap;">${content}</div></div>`;document.getElementById('rewrite-actions').style.display='flex';document.getElementById('rewrite-info').textContent=`已生成${currentRewriteStyle}版本`;showToast('改写完成');}
+function polishLine(t,i){const m=[t.replace('。','，这一点毋庸置疑。'),t.replace('？','，答案其实很简单。'),t+'（语气坚定）','不可否认，'+t];return m[i%m.length]||t;}
+function twistLine(t,i){const m=[t.replace('必须','也许不必')+'——但真相往往更复杂。','表面上'+t+'，实际上隐藏着完全相反的答案。','所有人都以为'+t+'，直到最后一刻才揭开谜底。',t+'，可谁又能想到，这只是故事的开始。'];return m[i%m.length]||t;}
+function roastLine(t,i){const m=[t+'（这话说得，编剧自己都信了吗？）','好家伙，'+t+'，我直接一个好家伙。',t.replace('。','，这话听着怎么有点像在画饼？'),'别的先不说，'+t+'，这flag立得稳稳的。'];return m[i%m.length]||t;}
+function generateExplain(lines){const s=lines.slice(0,3).map(l=>l.text).join('，');return`（开场）今天要说的这部剧，一开场就让人欲罢不能。\n\n（剧情）画面中，${s}。短短几分钟，角色之间的冲突已经拉满。\n\n（悬念）但真正的看点才刚刚开始——谁也没想到，接下来的剧情会彻底反转。\n\n（结尾）如果你也看过这部剧，欢迎评论区留下看法。`;}
+function generateShort(lines){if(lines.length<3)return lines.map(l=>`${l.role}：${l.text}`).join('\n');return`（0-5秒）钩子：${lines[0].text}\n（5-15秒）冲突：${lines[1].role}：${lines[1].text}\n（15-25秒）高潮：${lines[2].role}：${lines[2].text}\n（25-30秒）结尾：留下悬念，引导互动`;}
+function copyRewriteResult(){if(!currentRewriteResult)return;navigator.clipboard.writeText(currentRewriteResult).then(()=>showToast('改写已复制'));}
+function exportRewriteResult(){if(!currentRewriteResult)return;downloadFile('剧本改写二创.txt',currentRewriteResult);showToast('已导出');}
+
+// ===== 台词情绪标注 =====
+let currentEmotionResult='';
+function tagEmotions(){const input=document.getElementById('emotion-input').value.trim();if(!input){showToast('请输入台词','fa-exclamation-circle');return;}const lines=parseDialogLines(input);if(!lines.length){showToast('未识别到台词','fa-exclamation-circle');return;}const ra=document.getElementById('emotion-result');ra.classList.remove('empty');let html='',text='';lines.forEach(l=>{const e=detectEmotion(l.text);html+=`<div class="script-line"><span class="role">${l.role}：</span>${l.text}<span class="emotion-tag emotion-${e}">${e}</span></div>`;text+=`${l.role}：${l.text} [${e}]\n`;});ra.innerHTML=html;currentEmotionResult=text;document.getElementById('emotion-actions').style.display='flex';document.getElementById('emotion-info').textContent=`已标注 ${lines.length} 句`;showToast('情绪标注完成');}
+function detectEmotion(t){if(/为什么|凭什么|不甘|遗憾|泪|哭|难过|伤心|失去|离开|再也|无法|痛/.test(t))return'悲伤';if(/滚|混蛋|可恶|气|愤怒|怒|恨|闭嘴|够了|杀/.test(t))return'愤怒';if(/哈哈|笑|逗|调侃|别闹|损|吐槽/.test(t))return'调侃';if(/真的吗|什么|怎么会|竟然|不可思议|震惊|吓/.test(t))return'惊讶';if(/爱|想|温柔|心疼|抱|别怕|有我|守护|等你|永远|喜欢/.test(t))return'温柔';if(/冲|上|干|拼了|绝不|必须|坚持|相信|一定|必胜/.test(t))return'坚定';if(/哇|太棒|牛逼|厉害|爽|激动|兴奋|燃|爆/.test(t))return'激动';return'平静';}
+function copyEmotionResult(){if(!currentEmotionResult)return;navigator.clipboard.writeText(currentEmotionResult).then(()=>showToast('已复制'));}
+function exportEmotionResult(){if(!currentEmotionResult)return;downloadFile('台词情绪标注.txt',currentEmotionResult);showToast('已导出');}
+
+// ===== 短视频钩子 =====
+let currentHooksResult='';
+function generateHooks(){const input=document.getElementById('hooks-input').value.trim();if(!input){showToast('请输入剧本','fa-exclamation-circle');return;}const count=parseInt(document.getElementById('hooks-count').value)||5;const ra=document.getElementById('hooks-result');ra.classList.remove('empty');const kw=input.match(/[^，。！？\n\s]{2,8}/g)||['这段剧情'];const k1=kw[0]||'这段故事',k2=kw[1]||'结局',k3=kw[2]||'真相';const hooks=[`前3秒钩子：${k1}，90%的人都猜错了结局！`,`悬念标题：没人告诉我${k2}竟然是这样……`,`冲突钩子：如果你也经历过${k1}，一定要看到最后。`,`反转钩子：开头以为是${k3}，结尾直接泪崩。`,`共鸣钩子：${k1}的真相，扎中了多少人的心事？`,`数字钩子：3分钟看完${k1}，最后10秒彻底破防。`,`提问钩子：你相信${k3}吗？这部剧会给你答案。`,`情绪钩子：${k2}那一刻，我整整回味了三天。`,`对比钩子：开始的${k1}有多甜，结尾就有多虐。`,`行动钩子：别划走！${k3}就在下一句台词里。`];let html='',text='短视频钩子方案\n================\n\n';for(let i=0;i<Math.min(count,hooks.length);i++){html+=`<div class="script-line" style="margin-bottom:8px;"><span class="role">钩子 ${i+1}：</span>${hooks[i]}</div>`;text+=`钩子 ${i+1}：${hooks[i]}\n\n`;}ra.innerHTML=html;currentHooksResult=text;document.getElementById('hooks-actions').style.display='flex';document.getElementById('hooks-info').textContent=`已生成 ${Math.min(count,hooks.length)} 个钩子`;showToast('钩子生成完成');}
+function copyHooksResult(){if(!currentHooksResult)return;navigator.clipboard.writeText(currentHooksResult).then(()=>showToast('已复制'));}
+function exportHooksResult(){if(!currentHooksResult)return;downloadFile('短视频钩子文案.txt',currentHooksResult);showToast('已导出');}
+
+// ===== 分镜口播时间轴 =====
+function generateTimeline(){const text=document.getElementById('script-text-input').value.trim();if(!text){showToast('请输入剧本对话','fa-exclamation-circle');return;}const total=parseInt(document.getElementById('total-duration').value)||60;const rate=parseFloat(document.getElementById('speech-rate').value)||4;const lines=parseDialogLines(text);if(!lines.length){showToast('未识别到对话','fa-exclamation-circle');return;}let ct=0;const gap=0.5;const items=[];lines.forEach(d=>{const ld=d.text.length/rate;const s=ct;const e=ct+ld;items.push({start:s.toFixed(1),end:e.toFixed(1),role:d.role,text:d.text,dur:ld.toFixed(1)});ct=e+gap;});const ra=document.getElementById('timeline-result');ra.classList.remove('empty');let html='';items.forEach(it=>{html+=`<div class="timeline-row"><div class="timeline-time">${it.start}s→${it.end}s</div><div style="flex:1;"><div class="timeline-role">${it.role}</div><div class="timeline-text">${it.text}</div></div><div class="timeline-duration">${it.dur}s</div></div>`;});html+=`<div style="text-align:center;padding-top:8px;margin-top:6px;border-top:1px solid var(--border-cream);color:var(--text-muted);font-size:11px;">总时长：${ct.toFixed(1)}秒 · ${lines.length}句台词 · ${lines.reduce((s,d)=>s+d.text.length,0)}字</div>`;ra.innerHTML=html;document.getElementById('timeline-actions').style.display='flex';document.getElementById('timeline-info').textContent=`${lines.length}句 · 总时长${ct.toFixed(1)}s`;showToast(`时间轴已生成，共${lines.length}句`);}
+function getTimelineText(){const ra=document.getElementById('timeline-result');const rows=ra.querySelectorAll('.timeline-row');let t='口播时间轴方案\n===============\n\n';rows.forEach(r=>{const time=r.querySelector('.timeline-time'),role=r.querySelector('.timeline-role'),dialog=r.querySelector('.timeline-text');if(time&&dialog)t+=`[${time.textContent}] ${role?role.textContent:''}：${dialog.textContent}\n`;});return t;}
+function copyTimelineResult(){navigator.clipboard.writeText(getTimelineText()).then(()=>showToast('已复制'));}
+function exportTimelineResult(){downloadFile('口播时间轴方案.txt',getTimelineText());showToast('已导出');}
+
+// ===== 图片修图指令生成 =====
+let currentPhotoStyle='cover';let currentPhotoResult='';let uploadedPhotoFile=null;
+
+const photoStyleParams={
+  cover:{name:'短视频封面风格',brightness:12,contrast:8,saturation:15,exposure:5,temperature:-3,tint:2,highlights:-8,shadows:15,sharpen:25,vignette:10,
+    filters:['醒图-「胶片K」滤镜，强度60%','美图秀秀-「电影感」滤镜，强度55%'],
+    text:'醒图文字排版：标题用「黑体」加粗24pt，白色描边2px，居中偏上1/3处；副标题「圆体」16pt，浅黄底色圆角标签。美图秀秀：文字模板选「封面标题-3」，字号放大至120%，间距+20%。',
+    crop:'9:16竖版裁切，主体居中偏上1/3构图'},
+  food:{name:'美食调色风格',brightness:8,contrast:5,saturation:25,exposure:3,temperature:8,tint:5,highlights:-5,shadows:10,sharpen:15,vignette:5,
+    filters:['醒图-「暖食」滤镜，强度70%','美图秀秀-「奶油」滤镜，强度65%'],
+    text:'醒图文字排版：菜品名用「手写体」20pt，偏右下方；价格/标签「圆体」12pt，淡绿底色。美图秀秀：文字模板选「美食标签-2」，暖色调底。',
+    crop:'4:5竖版裁切，菜品居中偏下，留出上方空间加文字'},
+  portrait:{name:'人像美颜风格',brightness:5,contrast:-3,saturation:-10,exposure:2,temperature:-5,tint:3,highlights:-12,shadows:5,sharpen:10,vignette:8,
+    filters:['醒图-「自然美」滤镜，强度40%','美图秀秀-「清透」滤镜，强度45%'],
+    text:'醒图文字排版：名字/标签「黑体」14pt，居左下角；情绪词「手写体」18pt，右上角淡色。美图秀秀：美颜参数→磨皮35%，美白15%，瘦脸10%，大眼8%。',
+    crop:'3:4竖版裁切，面部居中1/3偏上'},
+  scenery:{name:'风景滤镜风格',brightness:15,contrast:10,saturation:20,exposure:8,temperature:-8,tint:-5,highlights:-3,shadows:20,sharpen:30,vignette:15,
+    filters:['醒图-「青空」滤镜，强度65%','美图秀秀-「自然」滤镜，强度60%'],
+    text:'醒图文字排版：地名用「黑体」加粗20pt，白色描边，居中偏下；日期/天气「圆体」12pt，右下角。美图秀秀：文字模板选「旅行标签-1」。',
+    crop:'16:9横版裁切，天空占上2/5，地景占下3/5'},
+  product:{name:'商品展示风格',brightness:10,contrast:12,saturation:18,exposure:6,temperature:0,tint:2,highlights:-10,shadows:15,sharpen:40,vignette:5,
+    filters:['醒图-「质感」滤镜，强度55%','美图秀秀-「高级灰」滤镜，强度50%'],
+    text:'醒图文字排版：品牌名「黑体」加粗22pt，居中上方；价格标签「圆体」14pt，红色圆角底，左下角。美图秀秀：文字模板选「商品标签-3」。',
+    crop:'1:1方形裁切，商品居中，背景留白20%'},
+  vlog:{name:'Vlog风格',brightness:6,contrast:3,saturation:8,exposure:4,temperature:5,tint:3,highlights:-5,shadows:8,sharpen:20,vignette:8,
+    filters:['醒图-「日系」滤镜，强度50%','美图秀秀-「Vlog」滤镜，强度55%'],
+    text:'醒图文字排版：日期「手写体」16pt，左上角；心情词「圆体」14pt，淡色底标签，右下角。美图秀秀：文字模板选「日记-2」。',
+    crop:'16:9横版裁切，人景各占1/2'},
+};
+
+function selectPhotoStyle(s,el){currentPhotoStyle=s;document.querySelectorAll('#photo-styles .tag').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function handlePhotoUpload(input){if(input.files&&input.files[0]){uploadedPhotoFile=input.files[0];document.getElementById('photo-file-indicator').style.display='flex';document.getElementById('photo-file-name').textContent=input.files[0].name;showToast(`已选择图片：${input.files[0].name}`);}}
+function handlePhotoDrop(e){e.preventDefault();e.currentTarget.classList.remove('dragging');const fs=e.dataTransfer.files;if(fs&&fs[0]){const ext=fs[0].name.split('.').pop().toLowerCase();if(!['jpg','jpeg','png','webp','bmp'].includes(ext)){showToast('请上传图片格式','fa-exclamation-circle');return;}uploadedPhotoFile=fs[0];document.getElementById('photo-file-indicator').style.display='flex';document.getElementById('photo-file-name').textContent=fs[0].name;showToast(`已拖入图片：${fs[0].name}`);}}
+function clearPhotoFile(){uploadedPhotoFile=null;document.getElementById('photo-file-indicator').style.display='none';document.getElementById('photo-file-input').value='';}
+
+function generatePhotoParams(){
+  const ra=document.getElementById('photo-result');ra.classList.remove('empty');
+  const p=photoStyleParams[currentPhotoStyle];
+  const fileName=uploadedPhotoFile?uploadedPhotoFile.name:'未上传图片';
+
+  let html='';
+  html+=`<div class="param-card"><div class="param-title"><i class="fas fa-sliders-h"></i> 基础调色参数（${p.name}）</div>`;
+  const params=[['亮度',p.brightness,'%'],['对比度',p.contrast,'%'],['饱和度',p.saturation,'%'],['曝光',p.exposure,'%'],['色温',p.temperature,'K'],['色调偏移',p.tint,'%'],['高光',p.highlights,'%'],['阴影',p.shadows,'%'],['锐化',p.sharpen,'%'],['暗角',p.vignette,'%']];
+  params.forEach(([name,val,unit])=>{
+    const absVal=Math.abs(val);const maxVal=50;const pct=Math.min(100,Math.round(absVal/maxVal*100));
+    html+=`<div class="param-row"><span class="param-name">${name}</span><div class="param-bar"><div class="param-bar-fill" style="width:${pct}%;"></div></div><span class="param-value">${val>0?'+'+val:val}${unit}</span></div>`;
+  });
+  html+='</div>';
+  html+=`<div class="param-card"><div class="param-title"><i class="fas fa-magic"></i> 滤镜推荐</div>`;
+  p.filters.forEach(f=>{html+=`<div class="param-row"><span class="param-name">滤镜</span><span class="param-value">${f}</span></div>`;});
+  html+='</div>';
+  html+=`<div class="param-card"><div class="param-title"><i class="fas fa-font"></i> 文字排版方案</div><div class="analysis-content">${p.text}</div></div>`;
+  html+=`<div class="param-card"><div class="param-title"><i class="fas fa-crop-alt"></i> 裁切建议</div><div class="analysis-content">${p.crop}</div></div>`;
+  html+=`<div style="font-size:11px;color:var(--text-muted);margin-top:8px;"><i class="fas fa-image" style="color:var(--accent);margin-right:4px;"></i>图片来源：${fileName} · 风格：${p.name}</div>`;
+
+  ra.innerHTML=html;
+  currentPhotoResult=`【${p.name}修图参数方案】\n\n基础调色：\n${params.map(([n,v,u])=>`  ${n}：${v>0?'+'+v:v}${u}`).join('\n')}\n\n滤镜推荐：\n${p.filters.map(f=>`  ${f}`).join('\n')}\n\n文字排版：\n${p.text}\n\n裁切建议：\n${p.crop}`;
+  document.getElementById('photo-actions').style.display='flex';
+  document.getElementById('photo-info').textContent=`${p.name} · ${params.length}项参数`;
+  showToast('修图指令已生成');
+}
+function copyPhotoResult(){if(!currentPhotoResult)return;navigator.clipboard.writeText(currentPhotoResult).then(()=>showToast('参数已复制'));}
+function exportPhotoResult(){if(!currentPhotoResult)return;downloadFile('修图参数方案.txt',currentPhotoResult);showToast('方案已导出');}
+
+// ===== 爆款要素拆解器 =====
+let currentViralResult='';
+function analyzeViral(){
+  const input=document.getElementById('viral-input').value.trim();
+  if(!input){showToast('请粘贴爆款文案','fa-exclamation-circle');return;}
+
+  const ra=document.getElementById('viral-result');ra.classList.remove('empty');
+
+  const hasNumber=/[\d]+分钟|[\d]+秒|[\d]+天|[\d]+个|[\d]+招/.test(input);
+  const hasQuestion=/？|？|怎么|为什么|到底|究竟|是否/.test(input);
+  const hasExclamation=/！|！|绝了|震撼|泪崩|窒息|炸裂/.test(input);
+  const hasAction=/点赞|收藏|关注|转发|评论|分享|订阅/.test(input);
+  const hasContrast=/反转|对比|之前|之后|竟然|居然|不料/.test(input);
+  const hasEmotion=/泪崩|感动|窒息|震撼|心疼|愤怒|震惊/.test(input);
+  const hasAuthenticity=/亲测|真实|实测|姐妹们|兄弟们|说实话/.test(input);
+
+  let hookTypes=[];
+  if(hasNumber)hookTypes.push({type:'数字钩子',desc:'用具体数字制造紧迫感和可信度',tag:'at-hook'});
+  if(hasQuestion)hookTypes.push({type:'疑问钩子',desc:'用提问制造悬念和好奇心',tag:'at-hook'});
+  if(hasExclamation)hookTypes.push({type:'情绪冲击钩子',desc:'用强烈情绪词制造冲击感',tag:'at-hook'});
+  if(hasContrast)hookTypes.push({type:'反转钩子',desc:'用前后对比制造戏剧张力',tag:'at-hook'});
+  if(hasAuthenticity)hookTypes.push({type:'真实感钩子',desc:'用亲测/真实标签建立信任',tag:'at-hook'});
+  if(hookTypes.length===0)hookTypes.push({type:'信息钩子',desc:'直接提供有价值的信息作为入口',tag:'at-hook'});
+
+  let emotionFlow=[];
+  if(hasEmotion)emotionFlow.push({type:'情绪高潮型',desc:'文案情绪由低到高，结尾达到情绪顶峰',tag:'at-emotion'});
+  if(hasContrast)emotionFlow.push({type:'反转落差型',desc:'先铺垫预期，再用反转制造落差冲击',tag:'at-emotion'});
+  if(hasAuthenticity)emotionFlow.push({type:'共情信任型',desc:'建立真实感→引发共鸣→推动行动',tag:'at-emotion'});
+  if(emotionFlow.length===0)emotionFlow.push({type:'平铺直叙型',desc:'信息直接传递，适合知识干货类',tag:'at-emotion'});
+
+  let interactTypes=[];
+  if(/点赞|收藏/.test(input))interactTypes.push({type:'双重号召',desc:'同时号召点赞+收藏，提高互动率',tag:'at-interact'});
+  if(/关注|订阅/.test(input))interactTypes.push({type:'关注引导',desc:'引导长期关注，建立粉丝粘性',tag:'at-interact'});
+  if(/评论|留言|留言区/.test(input))interactTypes.push({type:'评论互动',desc:'引导评论参与，提升评论量和互动',tag:'at-interact'});
+  if(/转发|分享/.test(input))interactTypes.push({type:'传播引导',desc:'引导转发扩散，扩大传播范围',tag:'at-interact'});
+  if(interactTypes.length===0)interactTypes.push({type:'隐性引导',desc:'文案未直接号召互动，靠内容本身吸引',tag:'at-interact'});
+
+  let structure='三段式结构',structureDetail='';
+  if(hasContrast&&hasEmotion){structure='悬念→高潮→反转';structureDetail='开头设悬念→中间制造情绪→结尾反转释放';}
+  else if(hasNumber&&hasExclamation){structure='数据→冲击→号召';structureDetail='开头用数据吸引→中间情绪冲击→结尾号召行动';}
+  else if(hasAuthenticity){structure='真实感→共鸣→号召';structureDetail='开头建立真实感→中间引发共鸣→结尾号召行动';}
+  else{structureDetail='开头吸引注意→中间传递核心信息→结尾引导互动';}
+
+  let timing='快节奏（前3秒出钩子）';
+  if(input.length>200)timing='中节奏（前5秒出钩子，中间铺展）';
+  if(input.length>500)timing='长节奏（前7秒出钩子，逐步展开）';
+
+  let html='';
+  html+=`<div class="analysis-block"><div class="analysis-label"><i class="fas fa-fish"></i> 钩子类型</div><div class="analysis-content">`;
+  hookTypes.forEach(h=>{html+=`<span class="analysis-tag ${h.tag}">${h.type}</span> ${h.desc}<br>`;});
+  html+='</div></div>';
+  html+=`<div class="analysis-block"><div class="analysis-label"><i class="fas fa-heart-pulse"></i> 情绪走向</div><div class="analysis-content">`;
+  emotionFlow.forEach(e=>{html+=`<span class="analysis-tag ${e.tag}">${e.type}</span> ${e.desc}<br>`;});
+  html+='</div></div>';
+  html+=`<div class="analysis-block"><div class="analysis-label"><i class="fas fa-hand-pointer"></i> 结尾互动方式</div><div class="analysis-content">`;
+  interactTypes.forEach(i=>{html+=`<span class="analysis-tag ${i.tag}">${i.type}</span> ${i.desc}<br>`;});
+  html+='</div></div>';
+  html+=`<div class="analysis-block"><div class="analysis-label"><i class="fas fa-layer-group"></i> 文案结构</div><div class="analysis-content"><span class="analysis-tag at-structure">${structure}</span> ${structureDetail}</div></div>`;
+  html+=`<div class="analysis-block"><div class="analysis-label"><i class="fas fa-stopwatch"></i> 时间节奏建议</div><div class="analysis-content"><span class="analysis-tag at-timing">${timing}</span><br>建议开头钩子出现时间：${input.length<200?'0-3秒':input.length<500?'0-5秒':'0-7秒'}<br>核心信息出现时间：${input.length<200?'3-15秒':input.length<500?'5-30秒':'7-45秒'}<br>互动号召时间：结尾最后3秒</div></div>`;
+
+  ra.innerHTML=html;
+  currentViralResult=`【爆款要素拆解】\n\n钩子类型：\n${hookTypes.map(h=>`${h.type} - ${h.desc}`).join('\n')}\n\n情绪走向：\n${emotionFlow.map(e=>`${e.type} - ${e.desc}`).join('\n')}\n\n结尾互动方式：\n${interactTypes.map(i=>`${i.type} - ${i.desc}`).join('\n')}\n\n文案结构：${structure} - ${structureDetail}\n\n时间节奏：${timing}`;
+  document.getElementById('viral-actions').style.display='flex';
+  document.getElementById('viral-info').textContent=`已拆解 ${hookTypes.length+emotionFlow.length+interactTypes.length} 个要素`;
+  showToast('爆款要素拆解完成');
+}
+function copyViralResult(){if(!currentViralResult)return;navigator.clipboard.writeText(currentViralResult).then(()=>showToast('拆解结果已复制'));}
+function exportViralResult(){if(!currentViralResult)return;downloadFile('爆款要素拆解.txt',currentViralResult);showToast('拆解结果已导出');}
+
+// ===== PWA 注册 =====
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>console.log('SW已注册',r.scope)).catch(e=>console.log('SW注册失败',e));}
+
+// ===== 键盘快捷 =====
+document.getElementById('movie-search').addEventListener('keydown',e=>{if(e.key==='Enter')searchMovies();});
+</script>
+
+</body>
+</html>
